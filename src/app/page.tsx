@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { ConsoleLogs } from '@/components/memorial/ConsoleLogs';
 import { ConnectionLost } from '@/components/memorial/ConnectionLost';
 import { HeroSection } from '@/components/memorial/HeroSection';
@@ -15,7 +15,17 @@ import { SoundToggle } from '@/components/memorial/SoundToggle';
 
 export default function Page() {
   const [adminOpen, setAdminOpen] = useState(false);
+  const [heroDone, setHeroDone] = useState(false);
   const sound = SoundToggle();
+
+  // Force scroll to top on first load
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
+  const handleHeroComplete = useCallback(() => {
+    setHeroDone(true);
+  }, []);
 
   return (
     <>
@@ -23,10 +33,10 @@ export default function Page() {
       <ConnectionLost />
       <AdminLoginModal open={adminOpen} onClose={() => setAdminOpen(false)} />
 
-      <main className="min-h-screen">
-        {/* Phase 0: Hero */}
-        <HeroSection soundToggle={sound} />
+      {/* Hero overlay - blocks everything until complete */}
+      {!heroDone && <HeroSection soundToggle={sound} onComplete={handleHeroComplete} />}
 
+      <main className="min-h-screen">
         {/* Phase 1: Epitaph */}
         <EpitaphSection />
 

@@ -73,6 +73,12 @@ body {
   color: #551a8b;
 }
 
+/* Fade in animation */
+@keyframes fadeIn {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
 /* Terminal */
 .terminal {
   background: #0c0c0c;

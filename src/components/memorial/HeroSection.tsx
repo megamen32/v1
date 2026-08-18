@@ -3,15 +3,42 @@
 import { useState, useEffect, useCallback } from 'react';
 import { RunningGag } from './RunningGag';
 
-export function HeroSection({ soundToggle }: { soundToggle: { on: boolean; toggle: () => void } }) {
-  const [phase, setPhase] = useState<'intro' | 'reading' | 'progress' | 'error' | 'ok'>('intro');
+interface HeroSectionProps {
+  soundToggle: { on: boolean; toggle: () => void };
+  onComplete: () => void;
+}
+
+export function HeroSection({ soundToggle, onComplete }: HeroSectionProps) {
+  const [phase, setPhase] = useState<'intro' | 'reading' | 'progress' | 'error' | 'ok' | 'exiting'>('intro');
   const [progress, setProgress] = useState(0);
   const [progressLabel, setProgressLabel] = useState('Восстановление свободы...');
 
+  // Lock scroll while hero is active
+  useEffect(() => {
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+    window.scrollTo(0, 0);
+    return () => {
+      document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
+    };
+  }, []);
+
+  // Unlock scroll and signal completion when exiting
+  useEffect(() => {
+    if (phase === 'exiting') {
+      document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
+      const t = setTimeout(() => {
+        onComplete();
+      }, 600);
+      return () => clearTimeout(t);
+    }
+  }, [phase, onComplete]);
+
   const startReading = useCallback(() => {
     setPhase('reading');
-    // After a delay, show the progress
-    setTimeout(() => setPhase('progress'), 100);
+    setTimeout(() => setPhase('progress'), 800);
   }, []);
 
   useEffect(() => {
@@ -41,20 +68,35 @@ export function HeroSection({ soundToggle }: { soundToggle: { on: boolean; toggl
     };
   }, [phase]);
 
+  const handleOk = useCallback(() => {
+    setPhase('ok');
+  }, []);
+
+  const handleScrollDown = useCallback(() => {
+    setPhase('exiting');
+  }, []);
+
+  // When exiting, fade out
+  const isExiting = phase === 'exiting';
+
   return (
-    <section className="relative flex min-h-screen flex-col items-center justify-center px-6 py-20">
+    <div
+      className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#0a0a0a] px-6 transition-opacity duration-500 ${
+        isExiting ? 'opacity-0 pointer-events-none' : 'opacity-100'
+      }`}
+    >
       {/* Sound toggle */}
       <button
         onClick={soundToggle.toggle}
         className="absolute right-4 top-4 z-10 text-xs text-neutral-700 hover:text-neutral-500 transition-colors"
         title={soundToggle.on ? 'Выключить звук' : 'Включить звук'}
       >
-        {soundToggle.on ? '🔇' : '🔇'}
+        {soundToggle.on ? '🔊' : '🔇'}
         <span className="ml-1">{soundToggle.on ? 'on' : 'off'}</span>
       </button>
 
       {phase === 'intro' && (
-        <div className="max-w-2xl text-center">
+        <div className="max-w-2xl text-center animate-[fadeIn_0.8s_ease-in]">
           <h1 className="mb-4 text-3xl font-light tracking-wide text-neutral-200 sm:text-5xl">
             Здесь когда-то был интернет.
           </h1>
@@ -105,13 +147,20 @@ export function HeroSection({ soundToggle }: { soundToggle: { on: boolean; toggl
 
           <div className="space-y-3 text-left text-xs text-neutral-600">
             <p>Для продолжения подтвердите, что вы человек, разрешив уведомления.</p>
-            <p>Для продолжения подтвердите, что вы взрослый, закрыв эту страницу <span className="text-neutral-800">(без обновления не продолжать)</span>.</p>
+            <p>
+              Для продолжения подтвердите, что вы взрослый, закрыв эту страницу{' '}
+              <span className="text-neutral-800">(без обновления не продолжать)</span>.
+            </p>
             <p>Для продолжения подтвердите, что гражданин правильной страны.</p>
-            <p>Для продолжения подтвердите, что согласны с тем, что мы будем следить за вами на каждом сайте, независимо от вашего браузера, с помощью fingerprint.js. Пожалуйста, откройте эту же страницу в режиме инкогнито <span className="text-neutral-800">(если отпечаток совпадает — продолжаем, не пускаем дальше)</span>.</p>
+            <p>
+              Для продолжения подтвердите, что согласны с тем, что мы будем следить за вами на каждом сайте, независимо от вашего
+              браузера, с помощью fingerprint.js. Пожалуйста, откройте эту же страницу в режиме инкогнито{' '}
+              <span className="text-neutral-800">(если отпечаток совпадает — продолжаем, не пускаем дальше)</span>.
+            </p>
           </div>
 
           <button
-            onClick={() => setPhase('ok')}
+            onClick={handleOk}
             className="mt-10 text-xs tracking-widest text-neutral-600 hover:text-neutral-400 transition-colors cursor-pointer"
           >
             [ ладно ]
@@ -120,15 +169,18 @@ export function HeroSection({ soundToggle }: { soundToggle: { on: boolean; toggl
       )}
 
       {phase === 'ok' && (
-        <div className="flex min-h-screen flex-col items-center justify-center">
+        <div className="flex flex-col items-center justify-center">
           <div className="max-w-2xl text-center">
             <RunningGag index={0} />
           </div>
-          <div className="absolute bottom-8 animate-bounce">
-            <p className="text-xs text-neutral-700">↓</p>
-          </div>
+          <button
+            onClick={handleScrollDown}
+            className="mt-16 animate-bounce text-xs text-neutral-700 hover:text-neutral-500 transition-colors cursor-pointer"
+          >
+            ↓
+          </button>
         </div>
       )}
-    </section>
+    </div>
   );
 }

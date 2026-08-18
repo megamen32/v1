@@ -1,0 +1,242 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-mono);
+  --font-mono: var(--font-geist-mono);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+}
+
+:root {
+  --background: #0a0a0a;
+  --foreground: #d4d4d4;
+  --primary: #a3a3a3;
+  --primary-foreground: #0a0a0a;
+  --muted: #1a1a1a;
+  --muted-foreground: #737373;
+  --border: #262626;
+  --input: #262626;
+  --ring: #525252;
+  --destructive: #7f1d1d;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-mono), 'Courier New', Courier, monospace;
+  line-height: 1.6;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0a0a0a;
+}
+::-webkit-scrollbar-thumb {
+  background: #333;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
+
+/* Old web style (bright era) */
+.old-web {
+  background: #f5f5f0;
+  color: #333;
+  font-family: 'Times New Roman', Times, Georgia, serif;
+}
+
+.old-web a {
+  color: #0000cc;
+  text-decoration: underline;
+}
+
+.old-web a:visited {
+  color: #551a8b;
+}
+
+/* Terminal */
+.terminal {
+  background: #0c0c0c;
+  border: 1px solid #333;
+  font-family: var(--font-geist-mono), 'Courier New', monospace;
+  font-size: 13px;
+}
+
+.terminal-input {
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #00ff00;
+  font-family: inherit;
+  font-size: inherit;
+  caret-color: #00ff00;
+  width: 100%;
+}
+
+/* Tombstone */
+.tombstone {
+  font-family: 'Times New Roman', Times, Georgia, serif;
+  color: #a0a0a0;
+  text-align: center;
+}
+
+.tombstone h2 {
+  font-size: 2.5rem;
+  font-weight: 400;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #c0c0c0;
+}
+
+/* Government form */
+.gov-form {
+  font-family: 'Courier New', monospace;
+  border: 1px solid #444;
+  background: #111;
+}
+
+.gov-form label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #888;
+}
+
+/* Anonymity bar */
+.anon-bar {
+  font-family: var(--font-geist-mono), monospace;
+  letter-spacing: 2px;
+}
+
+/* Connection lost overlay */
+@keyframes connection-lost-in {
+  0% { opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.connection-lost-anim {
+  animation: connection-lost-in 3s ease-in-out forwards;
+}
+
+/* Blinking cursor */
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.cursor-blink {
+  animation: blink 1s step-end infinite;
+}
+
+/* Progress bar fill */
+@keyframes progress-fill {
+  0% { width: 0%; }
+  20% { width: 12%; }
+  40% { width: 37%; }
+  60% { width: 68%; }
+  85% { width: 71%; }
+  100% { width: 71%; }
+}
+
+.progress-fake {
+  animation: progress-fill 3s ease-out forwards;
+}
+
+/* Typing effect */
+@keyframes typing {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+/* Scanline effect for old CRT feel */
+.scanlines::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, 0.03) 2px,
+    rgba(0, 0, 0, 0.03) 4px
+  );
+  pointer-events: none;
+}
+
+/* Source link */
+.source-link {
+  font-size: 10px;
+  color: #555;
+  text-decoration: none;
+  border-bottom: 1px dashed #444;
+}
+
+.source-link:hover {
+  color: #888;
+  border-bottom-color: #888;
+}
+
+/* Cookie banner parody */
+.cookie-banner-parody {
+  position: sticky;
+  bottom: 0;
+  z-index: 40;
+  background: #1a1a1a;
+  border-top: 1px solid #333;
+  padding: 12px 16px;
+}
+
+/* Final black screen */
+.final-black {
+  background: #000;
+  min-height: 100vh;
+}
+
+/* Medical report style */
+.medical-report {
+  font-family: 'Courier New', monospace;
+  font-size: 12px;
+  line-height: 1.8;
+  color: #999;
+  border: 1px solid #333;
+  background: #0a0a0a;
+}
+
+/* UI garbage elements */
+.ui-garbage-cookie {
+  background: linear-gradient(135deg, #1a1a2e, #16213e);
+  border: 1px solid #334;
+}
+
+.ui-garbage-captcha {
+  background: #f0f0f0;
+  color: #333;
+  font-family: Arial, sans-serif;
+}
+
+/* Selection */
+::selection {
+  background: #333;
+  color: #fff;
+}
